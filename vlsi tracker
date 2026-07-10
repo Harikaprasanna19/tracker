@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DV Prep — Blueprint Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0B2136;
+    --bg-panel:#0F2A42;
+    --bg-panel-raised:#123049;
+    --line-cyan:#5C93AC;
+    --line-cyan-soft:rgba(127,185,209,0.16);
+    --accent-orange:#FF7A45;
+    --accent-orange-dim:rgba(255,122,69,0.18);
+    --accent-green:#4ADE80;
+    --accent-green-dim:rgba(74,222,128,0.16);
+    --accent-amber:#F2C14E;
+    --text-primary:#EAF3F8;
+    --text-muted:#8FAFC0;
+    --text-faint:#5E7C8D;
+    --border:#1E4A64;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg-deep);
+    background-image:
+      repeating-linear-gradient(0deg, var(--line-cyan-soft) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, var(--line-cyan-soft) 0 1px, transparent 1px 34px);
+    color:var(--text-primary);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    padding:0 0 80px;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
+
+  /* ---- Header / hero ---- */
+  header.hero{
+    border-bottom:1px solid var(--border);
+    padding:40px 0 28px;
+    margin-bottom:36px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--accent-orange);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:800;
+    font-size:clamp(26px,4vw,38px);
+    letter-spacing:-0.01em;
+    margin:0 0 8px;
+    line-height:1.15;
+  }
+  h1 span{color:var(--accent-orange);}
+  .hero-sub{
+    color:var(--text-muted);
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.5;
+    margin:0 0 22px;
+  }
+  .hero-meta{
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .meta-item{border-left:2px solid var(--accent-orange);padding-left:12px;}
+  .meta-label{font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-faint);margin-bottom:4px;}
+  .meta-value{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;}
+
+  /* ---- Section shell ---- */
+  section{margin-bottom:44px;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .sec-num{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--accent-orange);
+    font-size:13px;
+    font-weight:700;
+  }
+  .sec-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:15px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--text-primary);
+  }
+  .sec-line{flex:1;height:1px;background:var(--border);}
+
+  /* ---- Timeline (course plan) ---- */
+  .timeline{
+    position:relative;
+    padding-left:26px;
+  }
+  .timeline::before{
+    content:'';
+    position:absolute;
+    left:7px;top:6px;bottom:6px;
+    width:2px;
+    background:var(--border);
+  }
+  .tl-item{
+    position:relative;
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .tl-item:hover{border-color:var(--line-cyan);}
+  .tl-dot{
+    position:absolute;
+    left:-26px;top:18px;
+    width:14px;height:14px;
+    border-radius:50%;
+    border:2px solid var(--border);
+    background:var(--bg-deep);
+  }
+  .tl-item[data-status="done"] .tl-dot{background:var(--accent-green);border-color:var(--accent-green);}
+  .tl-item[data-status="progress"] .tl-dot{background:var(--accent-amber);border-color:var(--accent-amber);}
+  .tl-item[data-status="upcoming"] .tl-dot{background:var(--bg-deep);border-color:var(--text-faint);}
+  .tl-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .tl-title{font-weight:600;font-size:15px;margin:0 0 3px;}
+  .tl-code{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);}
+  .tl-term{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-muted);white-space:nowrap;}
+  .badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:3px 9px;
+    border-radius:20px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .badge.done{background:var(--accent-green-dim);color:var(--accent-green);}
+  .badge.progress{background:rgba(242,193,78,0.16);color:var(--accent-amber);}
+  .badge.upcoming{background:rgba(143,175,192,0.14);color:var(--text-muted);}
+  .tl-hint{font-size:11px;color:var(--text-faint);margin-top:8px;}
+
+  /* ---- Weekly rhythm ---- */
+  .week-card{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:18px 20px;
+  }
+  .week-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+  }
+  .day{
+    background:var(--bg-panel-raised);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:10px 8px;
+    text-align:center;
+  }
+  .day-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:8px;}
+  .day input[type=checkbox]{
+    width:18px;height:18px;
+    accent-color:var(--accent-orange);
+    cursor:pointer;
+    margin-bottom:8px;
+  }
+  .day input[type=number]{
+    width:100%;
+    background:var(--bg-deep);
+    border:1px solid var(--border);
+    color:var(--text-primary);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    text-align:center;
+    border-radius:4px;
+    padding:4px 2px;
+  }
+  .day input[type=number]:focus{outline:1px solid var(--accent-orange);}
+  .week-footer{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text-muted);
+    flex-wrap:wrap;gap:10px;
+  }
+  .week-total span{color:var(--accent-orange);font-weight:700;}
+
+  /* ---- Topic tracker table ---- */
+  .table-wrap{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  table{width:100%;border-collapse:collapse;}
+  th{
+    text-align:left;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--text-faint);
+    padding:12px 14px;
+    border-bottom:1px solid var(--border);
+    background:var(--bg-panel-raised);
+  }
+  td{
+    padding:8px 14px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  tr:last-child td{border-bottom:none;}
+  td input[type=text], td textarea, td select{
+    width:100%;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:5px 6px;
+    border-radius:4px;
+    resize:none;
+  }
+  td input[type=text]:hover, td textarea:hover, td select:hover{border-color:var(--border);}
+  td input[type=text]:focus, td textarea:focus, td select:focus{border-color:var(--accent-orange);outline:none;background:var(--bg-panel-raised);}
+  select option{background:var(--bg-panel);}
+  .status-pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 8px;border-radius:5px;font-weight:600;}
+  .status-not{color:var(--text-muted);background:rgba(143,175,192,0.1);}
+  .status-progress{color:var(--accent-amber);background:rgba(242,193,78,0.14);}
+  .status-done{color:var(--accent-green);background:var(--accent-green-dim);}
+  .del-btn{
+    background:none;border:1px solid var(--border);color:var(--text-faint);
+    width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:14px;line-height:1;
+  }
+  .del-btn:hover{border-color:var(--accent-orange);color:var(--accent-orange);}
+  .add-row-btn{
+    display:flex;align-items:center;gap:8px;
+    background:none;border:1px dashed var(--border);color:var(--text-muted);
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    padding:10px 14px;border-radius:6px;cursor:pointer;width:100%;justify-content:center;
+    margin-top:12px;
+  }
+  .add-row-btn:hover{border-color:var(--accent-orange);color:var(--accent-orange);}
+
+  .status-loading{color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:12px;padding:20px 0;}
+  footer.note{
+    font-size:11.5px;color:var(--text-faint);text-align:center;margin-top:50px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  @media (max-width:640px){
+    .week-grid{grid-template-columns:repeat(4,1fr);}
+    table, thead, tbody, th, td, tr{display:block;}
+    thead{display:none;}
+    td{border-bottom:none;padding:4px 14px;}
+    tr{border-bottom:1px solid var(--border);padding:10px 0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">// verilog · systemverilog · uvm — dv fresher prep</p>
+    <h1>DV PREP<span>_</span>BLUEPRINT</h1>
+    <p class="hero-sub">One page tracking your certificate schedule, weekly study rhythm, and topic-by-topic practice status. Everything here saves automatically as you go.</p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <div class="meta-label">Target</div>
+        <div class="meta-value" id="targetDate">Spring 2027</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Days remaining</div>
+        <div class="meta-value" id="daysLeft">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Courses done</div>
+        <div class="meta-value" id="coursesDone">—</div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <span class="sec-title">Certificate Timeline</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <p class="tl-hint">Click a card to cycle status: upcoming → in progress → done.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <span class="sec-title">Weekly Rhythm</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="week-card">
+      <div class="week-grid" id="weekGrid"></div>
+      <div class="week-footer">
+        <div class="week-total">Logged this week: <span id="weekTotal">0</span> hrs</div>
+        <button class="del-btn" id="resetWeekBtn" style="width:auto;padding:6px 12px;">Reset week</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <span class="sec-title">Topic &amp; Practice Tracker</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">Topic</th>
+            <th style="width:26%">Resource</th>
+            <th style="width:16%">Status</th>
+            <th style="width:32%">Notes / practice done</th>
+            <th style="width:4%"></th>
+          </tr>
+        </thead>
+        <tbody id="topicBody"></tbody>
+      </table>
+    </div>
+    <button class="add-row-btn" id="addTopicBtn">+ add topic</button>
+  </section>
+
+  <div id="loadingMsg" class="status-loading">Loading your saved progress…</div>
+
+  <footer class="note">data stored privately to your account · nothing here is shared</footer>
+</div>
+
+<script>
+(function(){
+  const TARGET_DATE = new Date('2027-06-15T00:00:00');
+
+  const DEFAULT_MILESTONES = [
+    {id:'m1', title:'Digital Logic Design Using Verilog', code:'VLSI.X404', term:'Completed', status:'done'},
+    {id:'m2', title:'Advanced Verification with SV OOP Testbench', code:'VLSI.X400', term:'In progress now', status:'progress'},
+    {id:'m3', title:'System & Functional Verification Using UVM', code:'VLSI.X410', term:'Next semester', status:'upcoming'},
+    {id:'m4', title:'AI for Autonomous Driving Systems', code:'VLSI.X416', term:'Winter 2027', status:'upcoming'},
+    {id:'m5', title:'IO Concepts & Protocols: PCIe / Ethernet', code:'EMBD.X406', term:'Spring 2027', status:'upcoming'},
+  ];
+
+  const DEFAULT_TOPICS = [
+    {topic:'Verilog FSM design (Mealy/Moore)', resource:'HDLBits — FSM section', status:'progress', notes:'Traffic light w/ pedestrian request done'},
+    {topic:'SystemVerilog OOP basics', resource:'Course + ChipVerify articles', status:'progress', notes:''},
+    {topic:'Randomization & constraints', resource:'ChipVerify / Verification Guide', status:'not', notes:''},
+    {topic:'Functional coverage', resource:'Course material', status:'not', notes:''},
+    {topic:'UVM component hierarchy', resource:'Doulos Easier UVM', status:'not', notes:''},
+    {topic:'Build a UVM env (FIFO or APB slave)', resource:'GitHub project — self-built', status:'not', notes:'Target: push to GitHub'},
+    {topic:'Protocol basics: AXI / APB handshakes', resource:'X406 course', status:'not', notes:''},
+  ];
+
+  const STATUS_CYCLE = ['upcoming','progress','done'];
+  const STATUS_LABEL = {upcoming:'Upcoming', progress:'In progress', done:'Done'};
+
+  function weekKey(){
+    const d = new Date();
+    const onejan = new Date(d.getFullYear(),0,1);
+    const week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay()+1)/7);
+    return 'week-' + d.getFullYear() + '-' + week;
+  }
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  let milestones = null;
+  let topics = null;
+  let weekData = null;
+  const wKey = weekKey();
+
+  async function loadAll(){
+    try{
+      const m = await window.storage.get('milestones');
+      milestones = m ? JSON.parse(m.value) : DEFAULT_MILESTONES;
+    }catch(e){ milestones = DEFAULT_MILESTONES; }
+
+    try{
+      const t = await window.storage.get('topics');
+      topics = t ? JSON.parse(t.value) : DEFAULT_TOPICS;
+    }catch(e){ topics = DEFAULT_TOPICS; }
+
+    try{
+      const w = await window.storage.get(wKey);
+      weekData = w ? JSON.parse(w.value) : {};
+    }catch(e){ weekData = {}; }
+
+    document.getElementById('loadingMsg').style.display='none';
+    renderTimeline();
+    renderWeek();
+    renderTopics();
+    updateHeader();
+  }
+
+  async function saveMilestones(){
+    try{ await window.storage.set('milestones', JSON.stringify(milestones)); }catch(e){ console.error('save milestones failed', e); }
+  }
+  async function saveTopics(){
+    try{ await window.storage.set('topics', JSON.stringify(topics)); }catch(e){ console.error('save topics failed', e); }
+  }
+  async function saveWeek(){
+    try{ await window.storage.set(wKey, JSON.stringify(weekData)); }catch(e){ console.error('save week failed', e); }
+  }
+
+  function updateHeader(){
+    const now = new Date();
+    const diffDays = Math.max(0, Math.ceil((TARGET_DATE - now) / 86400000));
+    document.getElementById('daysLeft').textContent = diffDays;
+    const doneCount = milestones.filter(m=>m.status==='done').length;
+    document.getElementById('coursesDone').textContent = doneCount + ' / ' + milestones.length;
+  }
+
+  function renderTimeline(){
+    const el = document.getElementById('timeline');
+    el.innerHTML = '';
+    milestones.forEach(m=>{
+      const card = document.createElement('div');
+      card.className = 'tl-item';
+      card.dataset.status = m.status;
+      card.innerHTML = `
+        <div class="tl-dot"></div>
+        <div class="tl-row">
+          <div>
+            <p class="tl-title">${m.title}</p>
+            <p class="tl-code">${m.code}</p>
+          </div>
+          <div style="text-align:right;">
+            <div class="tl-term">${m.term}</div>
+            <span class="badge ${m.status}">${STATUS_LABEL[m.status]}</span>
+          </div>
+        </div>`;
+      card.addEventListener('click', ()=>{
+        const idx = STATUS_CYCLE.indexOf(m.status);
+        m.status = STATUS_CYCLE[(idx+1) % STATUS_CYCLE.length];
+        renderTimeline();
+        updateHeader();
+        saveMilestones();
+      });
+      el.appendChild(card);
+    });
+  }
+
+  function renderWeek(){
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = '';
+    DAYS.forEach(day=>{
+      const rec = weekData[day] || {done:false, hours:''};
+      const cell = document.createElement('div');
+      cell.className = 'day';
+      cell.innerHTML = `
+        <div class="day-label">${day}</div>
+        <input type="checkbox" ${rec.done?'checked':''} data-day="${day}" class="day-check">
+        <input type="number" min="0" max="12" step="0.5" placeholder="hrs" value="${rec.hours||''}" data-day="${day}" class="day-hours">
+      `;
+      grid.appendChild(cell);
+    });
+    grid.querySelectorAll('.day-check').forEach(cb=>{
+      cb.addEventListener('change', e=>{
+        const d = e.target.dataset.day;
+        weekData[d] = weekData[d] || {};
+        weekData[d].done = e.target.checked;
+        saveWeek();
+        renderWeekTotal();
+      });
+    });
+    grid.querySelectorAll('.day-hours').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        const d = e.target.dataset.day;
+        weekData[d] = weekData[d] || {};
+        weekData[d].hours = e.target.value;
+        saveWeek();
+        renderWeekTotal();
+      });
+    });
+    renderWeekTotal();
+  }
+
+  function renderWeekTotal(){
+    let total = 0;
+    DAYS.forEach(d=>{
+      const h = parseFloat((weekData[d]||{}).hours);
+      if(!isNaN(h)) total += h;
+    });
+    document.getElementById('weekTotal').textContent = total.toFixed(1);
+  }
+
+  document.getElementById('resetWeekBtn').addEventListener('click', ()=>{
+    weekData = {};
+    saveWeek();
+    renderWeek();
+  });
+
+  function renderTopics(){
+    const body = document.getElementById('topicBody');
+    body.innerHTML = '';
+    topics.forEach((row, i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" value="${escapeHtml(row.topic)}" data-i="${i}" data-f="topic"></td>
+        <td><input type="text" value="${escapeHtml(row.resource)}" data-i="${i}" data-f="resource"></td>
+        <td>
+          <select data-i="${i}" data-f="status">
+            <option value="not" ${row.status==='not'?'selected':''}>Not started</option>
+            <option value="progress" ${row.status==='progress'?'selected':''}>In progress</option>
+            <option value="done" ${row.status==='done'?'selected':''}>Done</option>
+          </select>
+        </td>
+        <td><textarea rows="1" data-i="${i}" data-f="notes">${escapeHtml(row.notes)}</textarea></td>
+        <td><button class="del-btn" data-i="${i}">×</button></td>
+      `;
+      body.appendChild(tr);
+    });
+    body.querySelectorAll('input, textarea, select').forEach(el=>{
+      el.addEventListener('input', e=>{
+        const i = e.target.dataset.i, f = e.target.dataset.f;
+        topics[i][f] = e.target.value;
+        saveTopics();
+      });
+      el.addEventListener('change', e=>{
+        const i = e.target.dataset.i, f = e.target.dataset.f;
+        topics[i][f] = e.target.value;
+        saveTopics();
+      });
+    });
+    body.querySelectorAll('.del-btn').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const i = e.target.dataset.i;
+        topics.splice(i,1);
+        saveTopics();
+        renderTopics();
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('addTopicBtn').addEventListener('click', ()=>{
+    topics.push({topic:'', resource:'', status:'not', notes:''});
+    saveTopics();
+    renderTopics();
+  });
+
+  loadAll();
+})();
+</script>
+</body>
+</html>
